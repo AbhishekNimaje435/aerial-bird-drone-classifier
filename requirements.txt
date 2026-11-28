@@ -7,3 +7,10 @@ scikit-learn
 pillow
 streamlit
 ultralytics  # only for the optional YOLOv8 part
+tensorflow
+numpy
+pillow
+fastapi
+uvicorn
+python-multipart
+streamlit
