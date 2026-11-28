@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bird vs Drone Classifier</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <nav class="navbar">
+    <div class="logo">🛸 BirdVsDrone</div>
+    <div class="nav-links">
+      <a href="#classifier">Classifier</a>
+      <a href="#how">How it works</a>
+      <a href="#stats">Results</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Bird ya Drone? AI ek second mein batayega</h1>
+    <p>Aerial image upload karo. Model aapke browser mein chalega, image kahin server par nahi jayegi.</p>
+    <div id="modelStatus" class="status">Model load ho raha hai...</div>
+  </header>
+
+  <main id="classifier" class="container">
+    <section class="card upload-card">
+      <div id="dropzone" class="dropzone">
+        <div class="drop-icon">📸</div>
+        <p><strong>Image yahan drag karo</strong> ya click karke choose karo</p>
+        <span class="hint">JPG, JPEG, PNG</span>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </div>
+      <img id="preview" class="preview" alt="Uploaded preview" hidden />
+    </section>
+
+    <section id="result" class="card result-card">
+      <p class="placeholder">Image upload karoge to result yahan dikhega.</p>
+    </section>
+  </main>
+
+  <section id="how" class="container">
+    <h2>How it works</h2>
+    <div class="features">
+      <div class="card feature">
+        <h3>1. Resize</h3>
+        <p>Image ko 224 x 224 pixels par resize kiya jaata hai.</p>
+      </div>
+      <div class="card feature">
+        <h3>2. Pretrained model</h3>
+        <p>ImageNet par pretrain MobileNet, jo bird aur drone par fine-tune kiya gaya hai.</p>
+      </div>
+      <div class="card feature">
+        <h3>3. Prediction</h3>
+        <p>Model drone ki probability deta hai, aur bird ki probability usse 100% mein se ghatakar aati hai.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="container">
+    <h2>Model results</h2>
+    <div class="stats">
+      <div class="card stat"><span class="num">99.07%</span><span>Test accuracy</span></div>
+      <div class="card stat"><span class="num">0.989</span><span>Test F1 score</span></div>
+      <div class="card stat"><span class="num">215</span><span>Test images</span></div>
+    </div>
+  </section>
+
+  <footer>Built with TensorFlow, MobileNet and TensorFlow.js</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
