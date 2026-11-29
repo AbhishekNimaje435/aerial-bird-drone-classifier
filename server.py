@@ -15,7 +15,7 @@ STATIC_DIR = ROOT / "static"
 
 app = FastAPI(title="Bird vs Drone Classifier")
 
-# Model ek baar startup par load hota hai (free plan ki memory bachane ke liye sirf MobileNet)
+# Model loads once at startup (only MobileNet, to save memory on the free plan)
 model = keras.models.load_model(C.MODELS_DIR / "mobilenet.keras")
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -34,15 +34,15 @@ def health():
 @app.post("/api/predict")
 async def predict(file: UploadFile = File(...)):
     if file.content_type not in ("image/jpeg", "image/png"):
-        raise HTTPException(status_code=400, detail="Sirf JPG ya PNG image upload karo")
+        raise HTTPException(status_code=400, detail="Please upload a JPG or PNG image")
 
     data = await file.read()
     try:
         img = Image.open(io.BytesIO(data)).convert("RGB")
     except Exception:
-        raise HTTPException(status_code=400, detail="Image read nahi ho paayi")
+        raise HTTPException(status_code=400, detail="Could not read the image")
 
-    # Model ke andar rescaling layer hai, isliye raw 0-255 pixels bhejte hain
+    # The model has its own rescaling layer, so raw 0-255 pixels are sent
     arr = np.array(img.resize(C.IMG_SIZE), dtype=np.float32)[None, ...]
     prob_drone = float(model.predict(arr, verbose=0)[0][0])
     prob_bird = 1 - prob_drone
