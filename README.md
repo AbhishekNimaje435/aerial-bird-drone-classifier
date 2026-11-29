@@ -1,18 +1,23 @@
 # Aerial Object Classification: Bird vs Drone
 
-Aerial images ko **Bird** ya **Drone** mein classify karne ka deep learning project. Custom CNN aur transfer learning models (ResNet50, MobileNet, EfficientNetB0) ko compare kiya gaya hai, aur best model (MobileNet) Streamlit app mein deploy hai.
+A deep learning project that classifies aerial images as **Bird** or **Drone**. A custom CNN and three transfer learning models (ResNet50, MobileNet, EfficientNetB0) were trained and compared. The best model, MobileNet, is deployed in two web apps.
 
-**Live App:** https://aerial-bird-drone-classifier-4bfcf9nqw2zpinp4pxjjn9.streamlit.app/
+## Live Apps
+
+- **Render (FastAPI + custom frontend):** https://aerial-bird-drone-classifier.onrender.com/
+- **Streamlit Cloud:** https://aerial-bird-drone-classifier-4bfcf9nqw2zpinp4pxjjn9.streamlit.app/
+
+The Render app may take 30-60 seconds to load the first time, because the free plan puts the server to sleep when it is idle.
 
 ## Domain
 
-Aerial Surveillance, Wildlife Monitoring, Security & Defense.
+Aerial Surveillance, Wildlife Monitoring, Security and Defense.
 
-Drone aur bird ko correctly pehchanna airport bird-strike prevention, restricted airspace par drone alert, aur wildlife research ke liye zaroori hai.
+Reliably telling birds from drones is useful for airport bird-strike prevention, drone alerts in restricted airspace, and wildlife research.
 
 ## Dataset
 
-Classification dataset, binary (bird / drone), RGB `.jpg` images.
+Binary classification dataset (bird / drone) with RGB `.jpg` images.
 
 | Split | Bird | Drone | Total |
 |-------|------|-------|-------|
@@ -20,17 +25,19 @@ Classification dataset, binary (bird / drone), RGB `.jpg` images.
 | Valid | 217 | 225 | 442 |
 | Test | 121 | 94 | 215 |
 
+The 2662 training images were generated from 1530 original photos, because the dataset was exported with augmented copies (Roboflow). A filename-based check found no original image shared between the train, validation and test sets.
+
 ## Approach
 
-1. **Preprocessing:** images ko 224×224 par resize kiya gaya, aur pixel values ko [0, 1] mein normalize kiya gaya.
-2. **Augmentation** (sirf training set par): horizontal/vertical flip, rotation, zoom, translation (crop jaisa), brightness.
-3. **Class weights** se mild class imbalance handle kiya gaya.
-4. **Training callbacks:** EarlyStopping, ModelCheckpoint, ReduceLROnPlateau.
-5. **Transfer learning:** do phases mein. Phase 1 mein base frozen, phase 2 mein top 30 layers fine-tune.
+1. **Preprocessing:** images are resized to 224 x 224 and pixel values are normalized to [0, 1].
+2. **Augmentation** (training set only): horizontal and vertical flip, rotation, zoom, translation (a shift-based crop), and brightness changes.
+3. **Class weights** to handle the mild class imbalance.
+4. **Training callbacks:** EarlyStopping, ModelCheckpoint and ReduceLROnPlateau.
+5. **Transfer learning in two phases:** Phase 1 trains the new head with the base frozen. Phase 2 fine-tunes the top 30 layers.
 
 ## Model Comparison
 
-Test set par results (Colab T4 GPU):
+Test set results (Colab Tesla T4 GPU):
 
 | Model | Test Accuracy | Test Precision | Test Recall | Test F1 | Valid F1 | Train Time |
 |-------|---------------|----------------|-------------|---------|----------|------------|
@@ -39,25 +46,26 @@ Test set par results (Colab T4 GPU):
 | Custom CNN | 0.800 | 0.807 | 0.713 | 0.757 | 0.753 | 8.9 min |
 | EfficientNetB0 | 0.509 | - | - | - | - | - |
 
-**Best model:** MobileNet, valid F1 ke basis par select kiya gaya (test set ko selection ke liye use nahi kiya gaya).
+**Best model:** MobileNet, selected by validation F1. The test set was not used for model selection.
 
-**EfficientNetB0 note:** Ye model train nahi ho paya, val accuracy lagbhag 0.5 par stuck raha. Ye probable tor par frozen base ke saath input normalization ke mismatch ki wajah se hai, kyunki EfficientNet ke Keras version mein internal rescaling hoti hai.
+**EfficientNetB0 note:** This model did not learn. Validation accuracy stayed around 0.5. The most likely cause is an input mismatch: the Keras EfficientNet implementation includes its own rescaling and expects raw 0-255 pixel values, while this project scales inputs to [0, 1].
 
 ## Project Structure
 
 ```
-aerial_project/
+aerial-bird-drone-classifier/
+├── app.py                 # Streamlit app
+├── server.py              # FastAPI backend (Render)
+├── static/                # Frontend for Render (index.html, style.css, script.js)
 ├── config.py              # paths, image size, batch size, class names
 ├── data_utils.py          # dataset loading, augmentation, tf.data pipeline
-├── models.py              # custom CNN + transfer learning builders
+├── models.py              # custom CNN and transfer learning builders
 ├── train_utils.py         # compile, callbacks, class weights, history
-├── train_custom_cnn.py    # step 1: custom CNN
-├── train_transfer.py      # step 2: ResNet50, MobileNet, EfficientNetB0
+├── train_custom_cnn.py    # step 1: train custom CNN
+├── train_transfer.py      # step 2: train ResNet50, MobileNet, EfficientNetB0
 ├── evaluate_compare.py    # step 3: metrics, confusion matrix, comparison
-├── app.py                 # step 4: Streamlit app
 ├── requirements.txt
-├── models/                # trained models (MobileNet, Custom CNN)
-└── reports/               # metrics, plots, comparison CSV
+└── models/                # trained models (MobileNet, Custom CNN), stored with Git LFS
 ```
 
 ## Run Locally
@@ -66,12 +74,14 @@ aerial_project/
 python -m venv venv
 venv\Scripts\activate        # Windows
 pip install -r requirements.txt
-streamlit run app.py
+
+streamlit run app.py         # Streamlit app
+uvicorn server:app --reload  # FastAPI app (http://127.0.0.1:8000)
 ```
 
-Training ke liye dataset `data/classification_dataset/{train,valid,test}/{bird,drone}` mein hona chahiye. Training Google Colab (GPU) par chalane ki recommendation hai.
+Training requires the dataset in `data/classification_dataset/{train,valid,test}/{bird,drone}`. Training on Google Colab with a GPU is recommended.
 
-## Run Order (Training)
+## Training
 
 ```bash
 python train_custom_cnn.py
@@ -81,7 +91,7 @@ python evaluate_compare.py
 
 ## Tech Stack
 
-Python, TensorFlow/Keras, scikit-learn, Streamlit, Google Colab, Git LFS (models ke liye).
+Python, TensorFlow/Keras, scikit-learn, FastAPI, Streamlit, Google Colab, Git LFS (for model files), Render, Streamlit Community Cloud.
 
 ## Author
 
