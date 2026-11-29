@@ -11,7 +11,7 @@ async function checkServer() {
     statusEl.textContent = "Model ready ✓";
     statusEl.classList.add("ready");
   } catch {
-    statusEl.textContent = "Server se connect nahi ho paya";
+    statusEl.textContent = "Could not connect to the server";
   }
 }
 
@@ -42,7 +42,7 @@ async function classify(file) {
   try {
     const res = await fetch("/api/predict", { method: "POST", body: form });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Prediction fail hua");
+    if (!res.ok) throw new Error(data.detail || "Prediction failed");
     render(data);
   } catch (err) {
     resultBox.innerHTML = `<p class="placeholder">Error: ${err.message}</p>`;
