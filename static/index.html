@@ -20,16 +20,16 @@
   </nav>
 
   <header class="hero">
-    <h1>Bird ya Drone? AI ek second mein batayega</h1>
-    <p>Aerial image upload karo. Prediction server par chalta hai, aur result turant dikhega.</p>
-    <div id="modelStatus" class="status">Server check ho raha hai...</div>
+    <h1>Bird or Drone? AI will tell you in a second</h1>
+    <p>Upload an aerial image. The prediction runs on the server and the result appears instantly.</p>
+    <div id="modelStatus" class="status">Checking server...</div>
   </header>
 
   <main id="classifier" class="container">
     <section class="card upload-card">
       <div id="dropzone" class="dropzone">
         <div class="drop-icon">📸</div>
-        <p><strong>Image yahan drag karo</strong> ya click karke choose karo</p>
+        <p><strong>Drag an image here</strong> or click to choose one</p>
         <span class="hint">JPG, JPEG, PNG</span>
         <input id="fileInput" type="file" accept="image/*" hidden />
       </div>
@@ -37,7 +37,7 @@
     </section>
 
     <section id="result" class="card result-card">
-      <p class="placeholder">Image upload karoge to result yahan dikhega.</p>
+      <p class="placeholder">Upload an image to see the result here.</p>
     </section>
   </main>
 
@@ -46,15 +46,15 @@
     <div class="features">
       <div class="card feature">
         <h3>1. Resize</h3>
-        <p>Image ko 224 x 224 pixels par resize kiya jaata hai.</p>
+        <p>The image is resized to 224 x 224 pixels.</p>
       </div>
       <div class="card feature">
         <h3>2. Pretrained model</h3>
-        <p>ImageNet par pretrain MobileNet, jo bird aur drone par fine-tune kiya gaya hai.</p>
+        <p>A MobileNet pretrained on ImageNet and fine-tuned on bird and drone images.</p>
       </div>
       <div class="card feature">
         <h3>3. Prediction</h3>
-        <p>Model drone ki probability deta hai, aur bird ki probability usse 100% mein se ghatakar aati hai.</p>
+        <p>The model outputs the drone probability. The bird probability is 100% minus that value.</p>
       </div>
     </div>
   </section>
