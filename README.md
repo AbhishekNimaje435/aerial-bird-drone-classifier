@@ -5,7 +5,6 @@ A deep learning project that classifies aerial images as **Bird** or **Drone**. 
 ## Live Apps
 
 - **Render (FastAPI + custom frontend):** https://aerial-bird-drone-classifier.onrender.com/
-- **Streamlit Cloud:** https://aerial-bird-drone-classifier-4bfcf9nqw2zpinp4pxjjn9.streamlit.app/
 
 The Render app may take 30-60 seconds to load the first time, because the free plan puts the server to sleep when it is idle.
 
